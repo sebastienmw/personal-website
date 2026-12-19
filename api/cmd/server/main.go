@@ -35,6 +35,7 @@ func main() {
 		<-egCtx.Done()
 		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
+		slog.Info("shutting down")
 		return srv.Shutdown(timeout)
 	})
 
