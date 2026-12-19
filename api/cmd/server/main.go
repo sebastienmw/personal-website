@@ -1,15 +1,17 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/sebastienmw/personal-website/api/transport"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -17,7 +19,8 @@ func main() {
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	srv := newServer()
+	srv := newServer(os.Getenv("PORT"))
+
 	eg, egCtx := errgroup.WithContext(sigCtx)
 	eg.Go(func() error {
 		err := srv.ListenAndServe()
@@ -35,19 +38,14 @@ func main() {
 
 	err := eg.Wait()
 	if err != nil {
-		log.Fatal(err)
+		slog.Error(err.Error())
+		os.Exit(1)
 	}
 }
 
-func newServer() http.Server {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("hello world"))
-	})
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {})
-
+func newServer(port string) http.Server {
 	return http.Server{
-		Handler: mux,
-		Addr:    ":8080",
+		Handler: transport.NewRouter(),
+		Addr:    ":" + cmp.Or(port, "8080"),
 	}
 }
