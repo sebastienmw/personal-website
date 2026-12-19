@@ -1,14 +1,29 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
+import { client } from './client/client.gen'
+import { QueryClient } from '@tanstack/react-query'
+import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
+
+client.setConfig({
+  baseUrl: import.meta.env.SSR
+    ? (process.env.API_URL ?? 'http://localhost:8080') // server-side, call the api directly
+    : '', // client-side (browser), same origin, which will be routed by vite (dev) or traefik (prod)
+})
 
 export function getRouter() {
+  const queryClient = new QueryClient({
+    // Don't refetch in the browser what the server has just fetched.
+    defaultOptions: { queries: { staleTime: 60_000 } },
+  })
   const router = createTanStackRouter({
+    context: { queryClient },
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
   })
 
+  setupRouterSsrQueryIntegration({ router, queryClient })
   return router
 }
 
