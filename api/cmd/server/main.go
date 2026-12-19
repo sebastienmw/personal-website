@@ -16,6 +16,8 @@ import (
 )
 
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -38,7 +40,7 @@ func main() {
 
 	err := eg.Wait()
 	if err != nil {
-		slog.Error(err.Error())
+		slog.Error("server failed", "err", err)
 		os.Exit(1)
 	}
 }

@@ -1,35 +1,43 @@
 package transport
 
 import (
-	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 
-	"github.com/sebastienmw/personal-website/api/profile"
+	"github.com/sebastienmw/personal-website/api/apigen"
 )
 
-func NewRouter() http.Handler {
+func NewRouter() *http.ServeMux {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})
 
-	mux.Handle("GET /api/v1/profile", Handle(func(context.Context) (profile.Profile, error) {
-		return profile.GetProfile(), nil
-	}))
+	strict := apigen.NewStrictHandlerWithOptions(Server{}, nil, apigen.StrictHTTPServerOptions{
+		RequestErrorHandlerFunc:  badRequest,
+		ResponseErrorHandlerFunc: internalError,
+	})
+	apigen.HandlerWithOptions(strict, apigen.StdHTTPServerOptions{
+		BaseRouter:       mux,
+		ErrorHandlerFunc: badRequest,
+	})
 
 	return mux
 }
 
-func Handle[Resp any](fn func(ctx context.Context) (Resp, error)) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		resp, err := fn(r.Context())
-		if err != nil {
-			slog.ErrorContext(r.Context(), "request failed", "path", r.URL.Path, "err", err)
-			WriteError(w, http.StatusInternalServerError, "internal server error")
-			return
-		}
-		WriteResponse(w, http.StatusOK, resp)
-	}
+func badRequest(w http.ResponseWriter, _ *http.Request, _ error) {
+	writeError(w, http.StatusBadRequest, "bad request")
+}
+
+func internalError(w http.ResponseWriter, r *http.Request, err error) {
+	slog.ErrorContext(r.Context(), "request failed", "path", r.URL.Path, "err", err)
+	writeError(w, http.StatusInternalServerError, "internal server error")
+}
+
+func writeError(w http.ResponseWriter, status int, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(apigen.Error{Error: msg})
 }

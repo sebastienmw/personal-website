@@ -1,7 +1,7 @@
 package profile
 
 type Profile struct {
-	Name string `json:"name"`
+	Name string
 }
 
 func GetProfile() Profile {

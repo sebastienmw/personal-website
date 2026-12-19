@@ -1,0 +1,40 @@
+openapi: 3.0.3
+
+info:
+  title: Personal Website API
+  version: 0.1.0
+
+paths:
+  /api/v1/profile:
+    get:
+      operationId: getProfile
+      summary: Get profile
+      responses:
+        "200":
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        default:
+          description: Error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    Profile:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
