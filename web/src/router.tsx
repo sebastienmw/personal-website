@@ -11,10 +11,7 @@ client.setConfig({
 })
 
 export function getRouter() {
-  const queryClient = new QueryClient({
-    // Don't refetch in the browser what the server has just fetched.
-    defaultOptions: { queries: { staleTime: 60_000 } },
-  })
+  const queryClient = new QueryClient({})
   const router = createTanStackRouter({
     context: { queryClient },
     routeTree,
