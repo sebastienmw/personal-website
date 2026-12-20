@@ -36,3 +36,7 @@ go.work.sum
 
 web/node_modules
 web/.output
+
+.terraform/
+*.tfstate
+*.tfstate.*
