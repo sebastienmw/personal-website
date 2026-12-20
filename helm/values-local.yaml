@@ -1,0 +1,8 @@
+api:
+  image:
+    repository: personal-website-api
+    tag: "0.1.1"
+web:
+  image:
+    repository: personal-website-web
+    tag: "0.1.0"

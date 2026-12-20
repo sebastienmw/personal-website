@@ -1,0 +1,4 @@
+apiVersion: v2
+name: personal-website
+# only the chart version, required but doesn't need to be bumped without a published chart
+version: 0.1.0

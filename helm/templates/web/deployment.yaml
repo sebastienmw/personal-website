@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
-  namespace: personal-website
 spec:
   selector:
     matchLabels:
@@ -15,7 +14,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: personal-website-web:0.1.0
+          image: "{{required "missing image repo" .Values.web.image.repository}}:{{required "missing image tag" .Values.web.image.tag}}"
           ports:
             - name: http
               containerPort: 3000

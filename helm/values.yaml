@@ -1,0 +1,11 @@
+# not strictly necessary but ensures the objects exist (with empty values)
+# this allows us to use e.g. syntax {{required "xxx" api.image.repository}}
+# which will correctly flag an empty string instead of failing to access image
+api:
+  image:
+    repository: ""
+    tag: ""
+web:
+  image:
+    repository: ""
+    tag: ""
