@@ -11,7 +11,8 @@ function Home() {
   const { data } = useSuspenseQuery(getProfileOptions())
   return (
     <div className="p-8">
-      <p className="mt-4 text-lg">{`${data.name} was here`}</p>
+      <p className="mt-4 text-lg">{`${data.name} was here
+      and Katya thinks he's really hot`}</p>
     </div>
   )
 }
