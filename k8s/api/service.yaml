@@ -7,6 +7,6 @@ spec:
   selector:
     app: api
   ports:
-    - name: service-http
+    - name: http
       port: 80
       targetPort: http

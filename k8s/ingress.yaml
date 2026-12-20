@@ -13,4 +13,11 @@ spec:
               service:
                 name: api
                 port:
-                  name: service-http
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http
