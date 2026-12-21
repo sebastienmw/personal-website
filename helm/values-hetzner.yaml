@@ -5,4 +5,4 @@ api:
 web:
   image:
     repository: ghcr.io/sebastienmw/personal-website-web
-    tag: "92ed6fa1c2410da470a06ab6a76eaaa4c39939e9"
+    tag: "35547e25a7b8ab2603f0b876da76463cf22423e9"
