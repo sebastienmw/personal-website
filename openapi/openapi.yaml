@@ -8,29 +8,65 @@ paths:
   /api/v1/profile:
     get:
       operationId: getProfile
-      summary: Get profile
       responses:
         "200":
-          description: The profile.
+          description: ok
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Profile"
         default:
-          description: Error.
+          description: error
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-
+  /api/v1/photos:
+    get:
+      operationId: getPhotos
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photos"
+        default:
+          description: error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        
 components:
   schemas:
     Profile:
       type: object
-      required: [name]
+      required:
+        - name
       properties:
         name:
           type: string
+
+    Photos:
+      type: object
+      required:
+        - photos
+      properties:
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Photo"
+
+    Photo:
+      type: object
+      required: [ name, width, height, thumbnailUrl, fullsizeUrl ]
+      properties:
+        name: { type: string }
+        width: { type: string }
+        height: { type: string }
+        thumbnailUrl: { type: string }
+        fullsizeUrl: { type: string }
 
     Error:
       type: object

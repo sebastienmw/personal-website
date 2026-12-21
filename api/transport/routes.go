@@ -8,14 +8,14 @@ import (
 	"github.com/sebastienmw/personal-website/api/apigen"
 )
 
-func NewRouter() *http.ServeMux {
+func NewRouter(server apigen.StrictServerInterface) *http.ServeMux {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})
 
-	strict := apigen.NewStrictHandlerWithOptions(Server{}, nil, apigen.StrictHTTPServerOptions{
+	strict := apigen.NewStrictHandlerWithOptions(server, nil, apigen.StrictHTTPServerOptions{
 		RequestErrorHandlerFunc:  badRequest,
 		ResponseErrorHandlerFunc: internalError,
 	})

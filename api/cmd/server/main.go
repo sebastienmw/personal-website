@@ -47,8 +47,9 @@ func main() {
 }
 
 func newServer(port string) http.Server {
+	srv := transport.Server{}
 	return http.Server{
-		Handler: transport.NewRouter(),
+		Handler: transport.NewRouter(srv),
 		Addr:    ":" + cmp.Or(port, "8080"),
 	}
 }

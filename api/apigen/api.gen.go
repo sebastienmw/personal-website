@@ -19,6 +19,20 @@ type Error struct {
 	Error string `json:"error"`
 }
 
+// Photo defines model for Photo.
+type Photo struct {
+	FullsizeUrl  string `json:"fullsizeUrl"`
+	Height       string `json:"height"`
+	Name         string `json:"name"`
+	ThumbnailUrl string `json:"thumbnailUrl"`
+	Width        string `json:"width"`
+}
+
+// Photos defines model for Photos.
+type Photos struct {
+	Photos []Photo `json:"photos"`
+}
+
 // Profile defines model for Profile.
 type Profile struct {
 	Name string `json:"name"`
@@ -26,7 +40,10 @@ type Profile struct {
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// GetProfile Get profile
+
+	// (GET /api/v1/photos)
+	GetPhotos(w http.ResponseWriter, r *http.Request)
+
 	// (GET /api/v1/profile)
 	GetProfile(w http.ResponseWriter, r *http.Request)
 }
@@ -39,6 +56,20 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// GetPhotos operation middleware
+func (siw *ServerInterfaceWrapper) GetPhotos(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPhotos(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // GetProfile operation middleware
 func (siw *ServerInterfaceWrapper) GetProfile(w http.ResponseWriter, r *http.Request) {
@@ -175,8 +206,47 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/profile", wrapper.GetProfile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/photos", wrapper.GetPhotos)
 
 	return m
+}
+
+type GetPhotosRequestObject struct {
+}
+
+type GetPhotosResponseObject interface {
+	VisitGetPhotosResponse(w http.ResponseWriter) error
+}
+
+type GetPhotos200JSONResponse Photos
+
+func (response GetPhotos200JSONResponse) VisitGetPhotosResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPhotosdefaultJSONResponse struct {
+	Body       Error
+	StatusCode int
+}
+
+func (response GetPhotosdefaultJSONResponse) VisitGetPhotosResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
 }
 
 type GetProfileRequestObject struct {
@@ -219,7 +289,10 @@ func (response GetProfiledefaultJSONResponse) VisitGetProfileResponse(w http.Res
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-	// GetProfile Get profile
+
+	// (GET /api/v1/photos)
+	GetPhotos(ctx context.Context, request GetPhotosRequestObject) (GetPhotosResponseObject, error)
+
 	// (GET /api/v1/profile)
 	GetProfile(ctx context.Context, request GetProfileRequestObject) (GetProfileResponseObject, error)
 }
@@ -264,6 +337,30 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// GetPhotos operation middleware
+func (sh *strictHandler) GetPhotos(w http.ResponseWriter, r *http.Request) {
+	var request GetPhotosRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPhotos(ctx, request.(GetPhotosRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPhotos")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPhotosResponseObject); ok {
+		if err := validResponse.VisitGetPhotosResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // GetProfile operation middleware
