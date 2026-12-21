@@ -1,0 +1,12 @@
+{
+  "name": "photos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "photos": "node photos.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "sharp": "^0.35.6"
+  }
+}

@@ -34,9 +34,11 @@ go.work.sum
 # .idea/
 # .vscode/
 
-web/node_modules
+node_modules/
 web/.output
 
 .terraform/
 *.tfstate
 *.tfstate.*
+# Photo originals (large, may contain GPS); resized copies are uploaded to R2 by `npm run photos`
+tools/photos/originals/
