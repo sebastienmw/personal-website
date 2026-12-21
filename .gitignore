@@ -42,3 +42,5 @@ web/.output
 *.tfstate.*
 # Photo originals (large, may contain GPS); resized copies are uploaded to R2 by `npm run photos`
 tools/photos/originals/
+
+.DS_Store

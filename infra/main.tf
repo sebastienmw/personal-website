@@ -78,3 +78,18 @@ resource "cloudflare_dns_record" "dmarc" {
   content = "\"v=DMARC1; p=reject;\""
   ttl     = 1
 }
+
+resource "cloudflare_r2_bucket" "photos" {
+  account_id = data.cloudflare_zone.main.account.id
+  name = "sebastienmw-photos"
+  location = "weur"
+}
+
+resource "cloudflare_r2_custom_domain" "photos" {
+  account_id = data.cloudflare_zone.main.account.id
+  bucket_name = cloudflare_r2_bucket.photos.name
+  domain = "photos.${var.domain}"
+  zone_id = data.cloudflare_zone.main.id
+  min_tls = "1.2"
+  enabled = true
+}
