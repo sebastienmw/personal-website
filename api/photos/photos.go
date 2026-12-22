@@ -1,9 +1,9 @@
 package photos
 
 type Photo struct {
-	FullsizeUrl  string
-	Height       string
 	Name         string
+	Height       int
+	Width        int
+	FullsizeUrl  string
 	ThumbnailUrl string
-	Width        string
 }

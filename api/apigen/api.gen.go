@@ -22,10 +22,10 @@ type Error struct {
 // Photo defines model for Photo.
 type Photo struct {
 	FullsizeUrl  string `json:"fullsizeUrl"`
-	Height       string `json:"height"`
+	Height       int    `json:"height"`
 	Name         string `json:"name"`
 	ThumbnailUrl string `json:"thumbnailUrl"`
-	Width        string `json:"width"`
+	Width        int    `json:"width"`
 }
 
 // Photos defines model for Photos.

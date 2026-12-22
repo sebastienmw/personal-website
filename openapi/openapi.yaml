@@ -63,8 +63,8 @@ components:
       required: [ name, width, height, thumbnailUrl, fullsizeUrl ]
       properties:
         name: { type: string }
-        width: { type: string }
-        height: { type: string }
+        width: { type: integer }
+        height: { type: integer }
         thumbnailUrl: { type: string }
         fullsizeUrl: { type: string }
 
