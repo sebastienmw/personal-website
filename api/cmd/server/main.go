@@ -11,6 +11,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/sebastienmw/personal-website/api/convert/generated"
+	"github.com/sebastienmw/personal-website/api/photos"
 	"github.com/sebastienmw/personal-website/api/transport"
 	"golang.org/x/sync/errgroup"
 )
@@ -21,9 +23,10 @@ func main() {
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	srv := newServer(os.Getenv("PORT"))
-
 	eg, egCtx := errgroup.WithContext(sigCtx)
+
+	srv := newServer(egCtx, os.Getenv("PORT"))
+
 	eg.Go(func() error {
 		err := srv.ListenAndServe()
 		if errors.Is(err, http.ErrServerClosed) {
@@ -46,8 +49,9 @@ func main() {
 	}
 }
 
-func newServer(port string) http.Server {
-	srv := transport.Server{}
+func newServer(appCtx context.Context, port string) http.Server {
+	photoClient := photos.NewClient(appCtx, "https://photos.sebastienmw.co.uk/photos.json")
+	srv := transport.NewServer(&generated.DomainToApiImpl{}, photoClient)
 	return http.Server{
 		Handler: transport.NewRouter(srv),
 		Addr:    ":" + cmp.Or(port, "8080"),
