@@ -8,10 +8,23 @@ import (
 	"github.com/sebastienmw/personal-website/api/apigen"
 )
 
-func NewRouter(server apigen.StrictServerInterface) *http.ServeMux {
+type apiServerImpl interface {
+	apigen.StrictServerInterface
+	Ready() bool
+}
+
+func NewRouter(server apiServerImpl) *http.ServeMux {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("ok"))
+	})
+
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		if !server.Ready() {
+			http.Error(w, "not ready", http.StatusServiceUnavailable)
+			return
+		}
 		w.Write([]byte("ok"))
 	})
 

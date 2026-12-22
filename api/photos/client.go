@@ -28,6 +28,15 @@ func NewClient(appCtx context.Context, url string) *Client {
 	return c
 }
 
+func (c *Client) Ready() bool {
+	select {
+	case <-c.ready:
+		return true
+	default:
+		return false
+	}
+}
+
 func (c *Client) List(ctx context.Context) []Photo {
 	select {
 	case <-ctx.Done():
