@@ -8,6 +8,7 @@ import (
 //go:generate go tool goverter gen ./
 
 // goverter:converter
+// goverter:useEmptyOnNil
 type DomainToApi interface {
 	Photo(source photos.Photo) apigen.Photo
 	Photos(source []photos.Photo) []apigen.Photo

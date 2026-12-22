@@ -21,11 +21,9 @@ func (c *DomainToApiImpl) Photo(source photos.Photo) apigen.Photo {
 }
 func (c *DomainToApiImpl) Photos(source []photos.Photo) []apigen.Photo {
 	var apigenPhotoList []apigen.Photo
-	if source != nil {
-		apigenPhotoList = make([]apigen.Photo, len(source))
-		for i := 0; i < len(source); i++ {
-			apigenPhotoList[i] = c.Photo(source[i])
-		}
+	apigenPhotoList = make([]apigen.Photo, len(source))
+	for i := 0; i < len(source); i++ {
+		apigenPhotoList[i] = c.Photo(source[i])
 	}
 	return apigenPhotoList
 }
