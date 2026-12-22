@@ -22,7 +22,11 @@ type Server struct {
 	photoStore photoStore
 }
 
-func (s Server) GetPhotos(ctx context.Context, request apigen.GetPhotosRequestObject) (apigen.GetPhotosResponseObject, error) {
+func NewServer(converter converter, photoStore photoStore) Server {
+	return Server{converter: converter, photoStore: photoStore}
+}
+
+func (s Server) GetPhotos(ctx context.Context, _ apigen.GetPhotosRequestObject) (apigen.GetPhotosResponseObject, error) {
 	return apigen.GetPhotos200JSONResponse{
 		Photos: s.converter.Photos(s.photoStore.List(ctx)),
 	}, nil
