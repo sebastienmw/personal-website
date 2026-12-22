@@ -43,14 +43,13 @@ func (c *Client) List(ctx context.Context) []Photo {
 func (c *Client) fetchLoop(appCtx context.Context) {
 	t := time.NewTicker(time.Minute)
 
-	if err := c.fetch(appCtx); err != nil {
-		slog.ErrorContext(appCtx, "refreshing photo list", "err", err)
-	}
-	close(c.ready)
-
+	ready := false
 	for {
 		if err := c.fetch(appCtx); err != nil {
 			slog.ErrorContext(appCtx, "refreshing photo list", "err", err)
+		} else if !ready {
+			ready = true
+			close(c.ready)
 		}
 		select {
 		case <-appCtx.Done():
