@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/sebastienmw/personal-website/api/apigen"
-	"github.com/sebastienmw/personal-website/api/convert/generated"
 	"github.com/sebastienmw/personal-website/api/photos"
 	"github.com/sebastienmw/personal-website/api/profile"
 )
@@ -13,8 +12,13 @@ type photoStore interface {
 	List(context.Context) []photos.Photo
 }
 
+type converter interface {
+	Photo(source photos.Photo) apigen.Photo
+	Photos(source []photos.Photo) []apigen.Photo
+}
+
 type Server struct {
-	converter  *generated.DomainToApiImpl
+	converter  converter
 	photoStore photoStore
 }
 
