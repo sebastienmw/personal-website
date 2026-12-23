@@ -1,7 +1,7 @@
 api:
   image:
     repository: ghcr.io/sebastienmw/personal-website-api
-    tag: "0891d437ff46ac7ddf8f7191ad5cfdedf4bca3a3"
+    tag: "82e865fd054b290dd69c9db011d87cd1608ae8e0"
 web:
   image:
     repository: ghcr.io/sebastienmw/personal-website-web
