@@ -13,6 +13,11 @@ assertExists("access key", process.env.R2_SECRET_ACCESS_KEY);
 
 const BUCKET = "sebastienmw-photos";
 const ORIGINALS = path.join(import.meta.dirname, "originals");
+const FULLSIZE_RESOLUTION = 3840;
+const THUMBNAIL_RESOLUTION = 1200;
+
+const MakeFullsize = resizeTo(FULLSIZE_RESOLUTION);
+const MakeThumbnail = resizeTo(THUMBNAIL_RESOLUTION);
 
 const s3 = new S3Client({
   region: "auto",
@@ -45,16 +50,14 @@ const images = files.map((file: string) => {
 
 const entries = await Promise.all(
   images.map(async ({ id, image }) => {
-    const toResize = resized(image);
-    const [fullsize, _] = await Promise.all([
-      upload(`${id}.jpg`, toResize(3840)),
-      upload(`${id}-thumb.jpg`, toResize(1200)),
-    ]);
+    const fullsize = upload(`${id}.jpg`, MakeFullsize(image));
+    const thumbnail = upload(`${id}-thumb.jpg`, MakeThumbnail(image));
+    const [fullsizeInfo, _] = await Promise.all([fullsize, thumbnail]);
 
     return {
       name: id,
-      width: fullsize.width,
-      height: fullsize.height,
+      width: fullsizeInfo.width,
+      height: fullsizeInfo.height,
       thumbnailUrl: `${PUBLIC_URL}/${id}-thumb.jpg`,
       fullsizeUrl: `${PUBLIC_URL}/${id}.jpg`,
     };
@@ -64,11 +67,14 @@ const entries = await Promise.all(
 await put("photos.json", JSON.stringify(entries), "application/json", 60);
 console.log(`photos.json → ${entries.length} photos`);
 
+/**
+ * Takes a promise so uploads can be started concurrently.
+ */
 async function upload(
   key: string,
-  resizing: Promise<{ data: Buffer; info: OutputInfo }>,
-) {
-  const { data, info } = await resizing;
+  bufferWithMeta: Promise<{ data: Buffer<ArrayBuffer>; info: OutputInfo }>,
+): Promise<OutputInfo> {
+  const { data, info } = await bufferWithMeta;
   await put(key, data, "image/jpeg", 86400);
   console.log(`uploaded ${key}`);
   return info;
@@ -91,8 +97,14 @@ function put(
   );
 }
 
-function resized(original: Sharp) {
-  return (size: number) => {
+/**
+ * Returns an object containing OutputInfo as well as the data buffer,
+ * which we need to upload a json metadata file to the blob store,
+ * which includes dimensions.
+ * Those are worked out for us by Sharp.
+ */
+function resizeTo(size: number) {
+  return (original: Sharp) => {
     return original
       .clone()
       .resize(size, size, { fit: "inside", withoutEnlargement: true })
