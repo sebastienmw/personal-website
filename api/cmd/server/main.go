@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"log/slog"
@@ -25,7 +24,10 @@ func main() {
 
 	eg, egCtx := errgroup.WithContext(sigCtx)
 
-	srv := newServer(egCtx, os.Getenv("PORT"))
+	port := os.Getenv("PORT")
+	photosUrl := os.Getenv("PHOTOS_URL")
+
+	srv := newServer(egCtx, port, photosUrl)
 
 	eg.Go(func() error {
 		err := srv.ListenAndServe()
@@ -49,11 +51,11 @@ func main() {
 	}
 }
 
-func newServer(appCtx context.Context, port string) http.Server {
-	photoClient := photos.NewClient(appCtx, "https://photos.sebastienmw.co.uk/photos.json")
+func newServer(appCtx context.Context, port, photosUrl string) http.Server {
+	photoClient := photos.NewClient(appCtx, photosUrl)
 	srv := transport.NewServer(&generated.DomainToApiImpl{}, photoClient)
 	return http.Server{
 		Handler: transport.NewRouter(srv),
-		Addr:    ":" + cmp.Or(port, "8080"),
+		Addr:    ":" + port,
 	}
 }

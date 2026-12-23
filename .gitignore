@@ -44,3 +44,5 @@ web/.output
 tools/photos/originals/
 
 .DS_Store
+
+tools/photos/local
