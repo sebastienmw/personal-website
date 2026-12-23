@@ -24,8 +24,18 @@ func main() {
 
 	eg, egCtx := errgroup.WithContext(sigCtx)
 
-	port := os.Getenv("PORT")
-	photosUrl := os.Getenv("PHOTOS_URL")
+	port, portOk := os.LookupEnv("PORT")
+	if !portOk {
+		slog.Error("port not set")
+		os.Exit(1)
+	}
+	photosUrl, photosUrlOk := os.LookupEnv("PHOTOS_URL")
+	if !photosUrlOk {
+		slog.Error("photosUrl not set")
+		os.Exit(1)
+	}
+
+	slog.Info("starting server")
 
 	srv := newServer(egCtx, port, photosUrl)
 

@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/felixge/httpsnoop"
 	"github.com/sebastienmw/personal-website/api/apigen"
 )
 
@@ -35,6 +36,7 @@ func NewRouter(server apiServerImpl) *http.ServeMux {
 	apigen.HandlerWithOptions(strict, apigen.StdHTTPServerOptions{
 		BaseRouter:       mux,
 		ErrorHandlerFunc: badRequest,
+		Middlewares:      []apigen.MiddlewareFunc{logRequests},
 	})
 
 	return mux
@@ -53,4 +55,13 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(apigen.Error{Error: msg})
+}
+
+func logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		m := httpsnoop.CaptureMetrics(next, w, r)
+		slog.InfoContext(r.Context(), "request",
+			"method", r.Method, "path", r.URL.Path,
+			"status", m.Code, "duration", m.Duration)
+	})
 }
