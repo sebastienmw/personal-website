@@ -62,6 +62,6 @@ func logRequests(next http.Handler) http.Handler {
 		m := httpsnoop.CaptureMetrics(next, w, r)
 		slog.InfoContext(r.Context(), "request",
 			"method", r.Method, "path", r.URL.Path,
-			"status", m.Code, "duration", m.Duration)
+			"status", m.Code, "duration", m.Duration.String())
 	})
 }
