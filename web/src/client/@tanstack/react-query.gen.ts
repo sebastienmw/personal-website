@@ -3,8 +3,8 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { getProfile, type Options } from '../sdk.gen';
-import type { GetProfileData, GetProfileError, GetProfileResponse } from '../types.gen';
+import { getPhotos, getProfile, type Options } from '../sdk.gen';
+import type { GetPhotosData, GetPhotosError, GetPhotosResponse, GetProfileData, GetProfileError, GetProfileResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -41,9 +41,6 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
 
 export const getProfileQueryKey = (options?: Options<GetProfileData>) => createQueryKey('getProfile', options);
 
-/**
- * Get profile
- */
 export const getProfileOptions = (options?: Options<GetProfileData>) => queryOptions<GetProfileResponse, GetProfileError, GetProfileResponse, ReturnType<typeof getProfileQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await getProfile({
@@ -55,4 +52,19 @@ export const getProfileOptions = (options?: Options<GetProfileData>) => queryOpt
         return data;
     },
     queryKey: getProfileQueryKey(options)
+});
+
+export const getPhotosQueryKey = (options?: Options<GetPhotosData>) => createQueryKey('getPhotos', options);
+
+export const getPhotosOptions = (options?: Options<GetPhotosData>) => queryOptions<GetPhotosResponse, GetPhotosError, GetPhotosResponse, ReturnType<typeof getPhotosQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPhotos({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPhotosQueryKey(options)
 });

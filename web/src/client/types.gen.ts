@@ -8,6 +8,18 @@ export type Profile = {
     name: string;
 };
 
+export type Photos = {
+    photos: Array<Photo>;
+};
+
+export type Photo = {
+    name: string;
+    width: number;
+    height: number;
+    thumbnailUrl: string;
+    fullsizeUrl: string;
+};
+
 export type Error = {
     error: string;
 };
@@ -21,7 +33,7 @@ export type GetProfileData = {
 
 export type GetProfileErrors = {
     /**
-     * Error.
+     * error
      */
     default: Error;
 };
@@ -30,9 +42,34 @@ export type GetProfileError = GetProfileErrors[keyof GetProfileErrors];
 
 export type GetProfileResponses = {
     /**
-     * The profile.
+     * ok
      */
     200: Profile;
 };
 
 export type GetProfileResponse = GetProfileResponses[keyof GetProfileResponses];
+
+export type GetPhotosData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/photos';
+};
+
+export type GetPhotosErrors = {
+    /**
+     * error
+     */
+    default: Error;
+};
+
+export type GetPhotosError = GetPhotosErrors[keyof GetPhotosErrors];
+
+export type GetPhotosResponses = {
+    /**
+     * ok
+     */
+    200: Photos;
+};
+
+export type GetPhotosResponse = GetPhotosResponses[keyof GetPhotosResponses];

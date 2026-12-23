@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetProfileData, GetProfileErrors, GetProfileResponses } from './types.gen';
+import type { GetPhotosData, GetPhotosErrors, GetPhotosResponses, GetProfileData, GetProfileErrors, GetProfileResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,7 +18,6 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: Record<string, unknown>;
 };
 
-/**
- * Get profile
- */
 export const getProfile = <ThrowOnError extends boolean = false>(options?: Options<GetProfileData, ThrowOnError>) => (options?.client ?? client).get<GetProfileResponses, GetProfileErrors, ThrowOnError>({ url: '/api/v1/profile', ...options });
+
+export const getPhotos = <ThrowOnError extends boolean = false>(options?: Options<GetPhotosData, ThrowOnError>) => (options?.client ?? client).get<GetPhotosResponses, GetPhotosErrors, ThrowOnError>({ url: '/api/v1/photos', ...options });
