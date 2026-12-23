@@ -9,3 +9,5 @@ web:
   image:
     repository: ""
     tag: ""
+
+photosUrl: ""

@@ -18,6 +18,11 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: PHOTOS_URL
+              value: "{{required "missing photos url" .Values.photosUrl}}"
           readinessProbe:
             httpGet:
               path: /readyz

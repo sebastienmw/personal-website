@@ -6,3 +6,5 @@ web:
   image:
     repository: ghcr.io/sebastienmw/personal-website-web
     tag: "35547e25a7b8ab2603f0b876da76463cf22423e9"
+
+photosUrl: "https://photos.sebastienmw.co.uk/photos.json"
