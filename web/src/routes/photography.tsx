@@ -49,7 +49,7 @@ function Photography() {
       : navigate({ search: {}, replace: true })
 
   if (photos.length === 0) {
-    return <p className="py-16 text-neutral-500">Photos coming soon.</p>
+    return <p className="py-16 text-stone-500">Photos coming soon.</p>
   }
 
   return (
