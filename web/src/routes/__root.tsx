@@ -13,29 +13,29 @@ import type { QueryClient } from '@tanstack/react-query'
 const description =
   'Software engineer. I research AI safety and take photographs.'
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
-  {
-    head: () => ({
-      meta: [
-        { charSet: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { title: 'Seb' },
-        { name: 'description', content: description },
-        { name: 'theme-color', content: '#fafaf9' },
-        { property: 'og:type', content: 'website' },
-        { property: 'og:site_name', content: 'Seb' },
-        { property: 'og:title', content: 'Seb' },
-        { property: 'og:description', content: description },
-      ],
-      links: [
-        { rel: 'stylesheet', href: appCss },
-        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-      ],
-    }),
-    shellComponent: RootDocument,
-    notFoundComponent: NotFound,
-  },
-)
+export const Route = createRootRouteWithContext<{
+  ensure: QueryClient['query']
+}>()({
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'Seb' },
+      { name: 'description', content: description },
+      { name: 'theme-color', content: '#fafaf9' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'Seb' },
+      { property: 'og:title', content: 'Seb' },
+      { property: 'og:description', content: description },
+    ],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+  }),
+  shellComponent: RootDocument,
+  notFoundComponent: NotFound,
+})
 
 const nav = [
   { to: '/', label: 'Home' },

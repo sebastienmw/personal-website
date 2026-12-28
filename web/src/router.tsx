@@ -15,8 +15,12 @@ export function getRouter() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 60_000 } },
   })
+
+  const ensure: QueryClient['query'] = (options) =>
+    queryClient.query({ ...options, staleTime: 'static' })
+
   const router = createTanStackRouter({
-    context: { queryClient },
+    context: { ensure },
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',

@@ -13,7 +13,7 @@ export const Route = createFileRoute('/photography')({
   }),
   head: () => ({ meta: [{ title: 'Photography · Seb' }] }),
   component: Photography,
-  loader: ({ context }) => context.queryClient.query(photosOptions),
+  loader: ({ context }) => context.ensure(photosOptions),
 })
 
 function Photography() {
