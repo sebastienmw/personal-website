@@ -1,4 +1,4 @@
-import { getPhotosOptions } from '#/client/@tanstack/react-query.gen'
+import { photosOptions } from '#/queries'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { RowsPhotoAlbum } from 'react-photo-album'
@@ -13,14 +13,14 @@ export const Route = createFileRoute('/photography')({
   }),
   head: () => ({ meta: [{ title: 'Photography · Seb' }] }),
   component: Photography,
-  loader: ({ context }) => context.queryClient.query(getPhotosOptions()),
+  loader: ({ context }) => context.queryClient.query(photosOptions),
 })
 
 function Photography() {
   const { photo } = Route.useSearch()
   const navigate = Route.useNavigate()
   const router = useRouter()
-  const { photos } = useSuspenseQuery(getPhotosOptions()).data
+  const { photos } = useSuspenseQuery(photosOptions).data
   const index = photos.findIndex((p) => p.name === photo)
 
   const album = photos.map((p) => ({
