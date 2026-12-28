@@ -8,3 +8,8 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
 }
+
+/* Always reserve the scrollbar's space, so the layout doesn't shift between short and long pages. */
+html {
+  scrollbar-gutter: stable;
+}

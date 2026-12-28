@@ -15,9 +15,10 @@ const links = [
 function Home() {
   return (
     <section className="max-w-2xl py-16 sm:py-24">
-      <h1 className="font-serif text-4xl/tight tracking-tight text-balance sm:text-5xl/tight">
+      <h1 className="font-serif text-5xl tracking-tight">Seb</h1>
+      <p className="mt-4 font-serif text-2xl/snug text-balance text-stone-600">
         Software engineer. I research AI safety and take photographs.
-      </h1>
+      </p>
       <ul className="mt-10 flex gap-6 text-stone-600">
         {links.map((link) => (
           <li key={link.href}>

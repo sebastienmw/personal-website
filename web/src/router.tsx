@@ -11,7 +11,10 @@ client.setConfig({
 })
 
 export function getRouter() {
-  const queryClient = new QueryClient({})
+  // Reuse fetched data for a minute, so navigating (e.g. opening a photo) doesn't wait for the API.
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 60_000 } },
+  })
   const router = createTanStackRouter({
     context: { queryClient },
     routeTree,

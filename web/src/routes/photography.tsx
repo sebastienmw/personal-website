@@ -40,13 +40,17 @@ function Photography() {
   }))
 
   const show = (i: number) =>
-    navigate({ search: { photo: photos[i].name }, replace: true })
+    navigate({
+      search: { photo: photos[i].name },
+      replace: true,
+      resetScroll: false,
+    })
 
   // Opened from the grid: go back to it. Opened from a shared link: drop the photo from the URL.
   const close = () =>
     router.history.canGoBack()
       ? router.history.back()
-      : navigate({ search: {}, replace: true })
+      : navigate({ search: {}, replace: true, resetScroll: false })
 
   if (photos.length === 0) {
     return <p className="py-16 text-stone-500">Photos coming soon.</p>
@@ -62,7 +66,12 @@ function Photography() {
         sizes={{ size: 'min(1024px, 100vw - 48px)' }}
         render={{
           link: ({ href: _, ...props }, { photo: p }) => (
-            <Link {...props} to="/photography" search={{ photo: p.key }} />
+            <Link
+              {...props}
+              to="/photography"
+              search={{ photo: p.key }}
+              resetScroll={false}
+            />
           ),
         }}
       />

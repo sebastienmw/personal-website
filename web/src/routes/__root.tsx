@@ -1,14 +1,11 @@
 import {
   HeadContent,
   Link,
-  Outlet,
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { getProfileOptions } from '#/client/@tanstack/react-query.gen'
 
 import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
@@ -18,7 +15,6 @@ const description =
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    loader: ({ context }) => context.queryClient.query(getProfileOptions()),
     head: () => ({
       meta: [
         { charSet: 'utf-8' },
@@ -37,12 +33,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
     }),
     shellComponent: RootDocument,
-    component: Layout,
     notFoundComponent: NotFound,
   },
 )
 
-const nav = [{ to: '/photography', label: 'Photography' }] as const
+const nav = [
+  { to: '/', label: 'Home' },
+  { to: '/photography', label: 'Photography' },
+] as const
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -51,7 +49,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-stone-50 font-sans text-stone-900 antialiased">
-        {children}
+        <header className="mx-auto max-w-5xl px-6 py-8">
+          <nav className="flex gap-6 text-sm text-stone-500">
+            {nav.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                activeOptions={{ exact: true }}
+                activeProps={{ className: 'text-stone-900' }}
+                className="transition-colors hover:text-stone-900"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </header>
+        <main className="mx-auto max-w-5xl px-6 pb-16">{children}</main>
         <TanStackDevtools
           config={{ position: 'bottom-right' }}
           plugins={[
@@ -64,35 +77,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
-}
-
-function Layout() {
-  const { data } = useSuspenseQuery(getProfileOptions())
-
-  return (
-    <>
-      <header className="mx-auto flex max-w-5xl items-baseline justify-between px-6 py-8">
-        <Link to="/" className="font-serif text-xl tracking-tight">
-          {data.name}
-        </Link>
-        <nav className="flex gap-6 text-sm text-stone-500">
-          {nav.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeProps={{ className: 'text-stone-900' }}
-              className="transition-colors hover:text-stone-900"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-5xl px-6 pb-16">
-        <Outlet />
-      </main>
-    </>
   )
 }
 
