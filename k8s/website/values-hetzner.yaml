@@ -11,4 +11,4 @@ photosUrl: "https://photos.sebastienmw.co.uk/photos.json"
 
 ingress:
   host: sebastienmw.co.uk
-  issuer: letsencrypt-staging
+  issuer: letsencrypt-prod
