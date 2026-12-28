@@ -8,3 +8,7 @@ web:
     tag: "9a73735cdc9189a18111f9acbc36fb7be26e46ec"
 
 photosUrl: "https://photos.sebastienmw.co.uk/photos.json"
+
+ingress:
+  host: sebastienmw.co.uk
+  issuer: letsencrypt-staging

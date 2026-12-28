@@ -2,7 +2,17 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: site
+  {{- with .Values.ingress.issuer}}
+  annotations:
+    cert-manager.io/cluster-issuer: {{.}}
+  {{- end}}
 spec:
+  {{- if .Values.ingress.issuer}}
+  tls:
+    - hosts:
+      - {{required "ingress.host is needed for https" .Values.ingress.host}}
+      secretName: site-tls
+  {{- end}}
   rules:
     - http:
         paths:
@@ -20,3 +30,6 @@ spec:
                 name: web
                 port:
                   name: http
+      {{- with .Values.ingress.host}}
+      host: {{.}}
+      {{- end}}

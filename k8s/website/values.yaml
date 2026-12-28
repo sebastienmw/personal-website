@@ -11,3 +11,6 @@ web:
     tag: ""
 
 photosUrl: ""
+
+ingress:
+  issuer: ""
