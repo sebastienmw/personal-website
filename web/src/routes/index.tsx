@@ -15,7 +15,7 @@ const links = [
 function Home() {
   return (
     <section className="max-w-2xl py-16 sm:py-24">
-      <h1 className="font-serif text-5xl tracking-tight">Seb</h1>
+      <h1 className="font-serif text-5xl tracking-tight">Sebastien Williams</h1>
       <p className="mt-4 font-serif text-2xl/snug text-balance text-stone-600">
         Software engineer. I research AI safety and take photographs.
       </p>

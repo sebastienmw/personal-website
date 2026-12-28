@@ -11,7 +11,7 @@ export const Route = createFileRoute('/photography')({
   validateSearch: (search): { photo?: string } => ({
     photo: search.photo === undefined ? undefined : String(search.photo),
   }),
-  head: () => ({ meta: [{ title: 'Photography · Seb' }] }),
+  head: () => ({ meta: [{ title: 'Sebastien Williams · Photography' }] }),
   component: Photography,
   loader: ({ context }) => context.ensure(photosOptions),
 })

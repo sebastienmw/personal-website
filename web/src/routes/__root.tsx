@@ -20,12 +20,12 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Seb' },
+      { title: 'Sebastien Williams' },
       { name: 'description', content: description },
       { name: 'theme-color', content: '#fafaf9' },
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Seb' },
-      { property: 'og:title', content: 'Seb' },
+      { property: 'og:site_name', content: 'Sebastien Williams' },
+      { property: 'og:title', content: 'Sebastien Williams' },
       { property: 'og:description', content: description },
     ],
     links: [
