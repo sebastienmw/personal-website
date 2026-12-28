@@ -1,10 +1,10 @@
 api:
   image:
     repository: ghcr.io/sebastienmw/personal-website-api
-    tag: "ab82d637526f30dad66a8c75e423d11f7c9b0c43"
+    tag: "9a73735cdc9189a18111f9acbc36fb7be26e46ec"
 web:
   image:
     repository: ghcr.io/sebastienmw/personal-website-web
-    tag: "0891d437ff46ac7ddf8f7191ad5cfdedf4bca3a3"
+    tag: "9a73735cdc9189a18111f9acbc36fb7be26e46ec"
 
 photosUrl: "https://photos.sebastienmw.co.uk/photos.json"
