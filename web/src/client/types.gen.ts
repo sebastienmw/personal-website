@@ -4,10 +4,6 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
-export type Profile = {
-    name: string;
-};
-
 export type Photos = {
     photos: Array<Photo>;
 };
@@ -23,31 +19,6 @@ export type Photo = {
 export type Error = {
     error: string;
 };
-
-export type GetProfileData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/profile';
-};
-
-export type GetProfileErrors = {
-    /**
-     * error
-     */
-    default: Error;
-};
-
-export type GetProfileError = GetProfileErrors[keyof GetProfileErrors];
-
-export type GetProfileResponses = {
-    /**
-     * ok
-     */
-    200: Profile;
-};
-
-export type GetProfileResponse = GetProfileResponses[keyof GetProfileResponses];
 
 export type GetPhotosData = {
     body?: never;

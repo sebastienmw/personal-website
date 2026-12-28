@@ -33,19 +33,11 @@ type Photos struct {
 	Photos []Photo `json:"photos"`
 }
 
-// Profile defines model for Profile.
-type Profile struct {
-	Name string `json:"name"`
-}
-
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
 	// (GET /api/v1/photos)
 	GetPhotos(w http.ResponseWriter, r *http.Request)
-
-	// (GET /api/v1/profile)
-	GetProfile(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -62,20 +54,6 @@ func (siw *ServerInterfaceWrapper) GetPhotos(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetPhotos(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// GetProfile operation middleware
-func (siw *ServerInterfaceWrapper) GetProfile(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetProfile(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -205,7 +183,6 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/profile", wrapper.GetProfile)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/photos", wrapper.GetPhotos)
 
 	return m
@@ -249,52 +226,11 @@ func (response GetPhotosdefaultJSONResponse) VisitGetPhotosResponse(w http.Respo
 	return err
 }
 
-type GetProfileRequestObject struct {
-}
-
-type GetProfileResponseObject interface {
-	VisitGetProfileResponse(w http.ResponseWriter) error
-}
-
-type GetProfile200JSONResponse Profile
-
-func (response GetProfile200JSONResponse) VisitGetProfileResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(200)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type GetProfiledefaultJSONResponse struct {
-	Body       Error
-	StatusCode int
-}
-
-func (response GetProfiledefaultJSONResponse) VisitGetProfileResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(response.StatusCode)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 
 	// (GET /api/v1/photos)
 	GetPhotos(ctx context.Context, request GetPhotosRequestObject) (GetPhotosResponseObject, error)
-
-	// (GET /api/v1/profile)
-	GetProfile(ctx context.Context, request GetProfileRequestObject) (GetProfileResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -356,30 +292,6 @@ func (sh *strictHandler) GetPhotos(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetPhotosResponseObject); ok {
 		if err := validResponse.VisitGetPhotosResponse(w); err != nil {
-			sh.options.ResponseErrorHandlerFunc(w, r, err)
-		}
-	} else if response != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
-	}
-}
-
-// GetProfile operation middleware
-func (sh *strictHandler) GetProfile(w http.ResponseWriter, r *http.Request) {
-	var request GetProfileRequestObject
-
-	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
-		return sh.ssi.GetProfile(ctx, request.(GetProfileRequestObject))
-	}
-	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "GetProfile")
-	}
-
-	response, err := handler(r.Context(), w, r, request)
-
-	if err != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, err)
-	} else if validResponse, ok := response.(GetProfileResponseObject); ok {
-		if err := validResponse.VisitGetProfileResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

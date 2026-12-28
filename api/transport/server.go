@@ -5,7 +5,6 @@ import (
 
 	"github.com/sebastienmw/personal-website/api/apigen"
 	"github.com/sebastienmw/personal-website/api/photos"
-	"github.com/sebastienmw/personal-website/api/profile"
 )
 
 type photoStore interface {
@@ -35,9 +34,4 @@ func (s Server) GetPhotos(ctx context.Context, _ apigen.GetPhotosRequestObject) 
 	return apigen.GetPhotos200JSONResponse{
 		Photos: s.converter.Photos(s.photoStore.List(ctx)),
 	}, nil
-}
-
-func (Server) GetProfile(ctx context.Context, _ apigen.GetProfileRequestObject) (apigen.GetProfileResponseObject, error) {
-	p := profile.GetProfile()
-	return apigen.GetProfile200JSONResponse{Name: p.Name}, nil
 }

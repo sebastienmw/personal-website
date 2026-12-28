@@ -5,22 +5,6 @@ info:
   version: 0.1.0
 
 paths:
-  /api/v1/profile:
-    get:
-      operationId: getProfile
-      responses:
-        "200":
-          description: ok
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Profile"
-        default:
-          description: error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
   /api/v1/photos:
     get:
       operationId: getPhotos
@@ -40,14 +24,6 @@ paths:
         
 components:
   schemas:
-    Profile:
-      type: object
-      required:
-        - name
-      properties:
-        name:
-          type: string
-
     Photos:
       type: object
       required:
